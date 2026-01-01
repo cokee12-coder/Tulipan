@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Tulipanes de Cristal</title>
+
+<style>
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  background:#02040a;
+  overflow:hidden;
+  font-family:"Georgia",serif;
+}
+
+/* ================= PORTADA ================= */
+.cover{
+  position:fixed;
+  inset:0;
+  background:radial-gradient(circle at top,#0b1a30,#02040a);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:20;
+  transition:opacity 1s ease, filter 1s ease;
+}
+.cover.hide{
+  opacity:0;
+  pointer-events:none;
+  filter:blur(10px);
+}
+.cover-box{
+  text-align:center;
+  color:#e8f1ff;
+  max-width:520px;
+  animation:fadeIn 2s ease;
+}
+.cover-box h1{
+  font-size:32px;
+  font-weight:normal;
+  margin-bottom:20px;
+}
+.cover-box p{
+  font-size:20px;
+  opacity:.9;
+}
+.cover-box button{
+  margin-top:25px;
+  padding:14px 36px;
+  font-size:18px;
+  border:none;
+  border-radius:30px;
+  background:linear-gradient(135deg,#9bdcff,#ffb6d5);
+  cursor:pointer;
+}
+.music-btn{
+  display:block;
+  margin:20px auto 0;
+  font-size:16px;
+  text-decoration:none;
+  color:#02040a;
+  background:#ffffff;
+  padding:10px 28px;
+  border-radius:25px;
+}
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(20px)}
+  to{opacity:1}
+}
+
+/* ================= CANVAS ================= */
+canvas{
+  position:fixed;
+  inset:0;
+  z-index:0;
+}
+
+/* ================= JARDÍN ================= */
+.garden{
+  position:absolute;
+  left:50%;
+  bottom:5%;
+  transform:translateX(-50%);
+  width:900px;
+  height:520px;
+  z-index:2;
+}
+
+.scene{
+  position:absolute;
+  bottom:0;
+  width:300px;
+  height:520px;
+  cursor:pointer;
+  transform-origin:bottom center;
+  animation:growScene 2s ease-out forwards;
+  opacity:0;
+}
+.scene.left{left:0;animation-delay:.3s;transform:scale(.9);filter:blur(1px)}
+.scene.center{left:300px;animation-delay:.7s}
+.scene.right{left:600px;animation-delay:1.1s;transform:scale(.85);filter:blur(1.4px)}
+
+@keyframes growScene{
+  from{transform:scaleY(0);opacity:0}
+  to{opacity:1}
+}
+
+/* TALLO */
+.stem{
+  position:absolute;
+  bottom:0;
+  left:50%;
+  transform:translateX(-50%);
+}
+.stem svg{height:420px}
+
+/* HOJAS */
+.leaf{
+  position:absolute;
+  width:90px;
+  height:170px;
+  background:linear-gradient(135deg,#6fffd2,#1a9c78);
+  border-radius:50%;
+  clip-path:ellipse(50% 75% at 50% 65%);
+}
+.leaf.left{left:10px;bottom:180px;transform:rotate(-30deg)}
+.leaf.right{right:10px;bottom:230px;transform:rotate(30deg)}
+
+/* TULIPÁN */
+.tulip{
+  position:absolute;
+  bottom:360px;
+  left:50%;
+  transform:translateX(-50%);
+  width:200px;
+  height:240px;
+  animation:breathe 5s ease-in-out infinite;
+}
+@keyframes breathe{
+  0%,100%{transform:translateX(-50%) scale(1)}
+  50%{transform:translateX(-50%) scale(1.04)}
+}
+
+/* PÉTALOS */
+.petal{
+  position:absolute;
+  bottom:0;
+  width:90px;
+  height:200px;
+  background:linear-gradient(135deg,#9fd3ff,#ffb6d5);
+  border-radius:50% 50% 35% 35%;
+  clip-path:ellipse(50% 80% at 50% 70%);
+}
+.petal.center{left:55px}
+.petal.left{left:10px;transform:rotate(-18deg)}
+.petal.right{right:10px;transform:rotate(18deg)}
+
+/* TEXTO GRANDE */
+.big-text{
+  position:absolute;
+  bottom:-40px;
+  width:100%;
+  text-align:center;
+  font-size:38px;
+  color:#f0f4ff;
+}
+
+/* ================= CARTA ================= */
+.card{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.65);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  opacity:0;
+  pointer-events:none;
+  transition:.4s;
+  z-index:30;
+}
+.card.show{
+  opacity:1;
+  pointer-events:auto;
+}
+
+.scroll{
+  width:420px;
+  background:linear-gradient(#fff9e6,#efd8a8);
+  padding:70px 40px;
+  text-align:left;
+  animation:unroll 1s ease forwards;
+  border-radius:8px;
+}
+
+.scroll p{
+  font-size:18px;
+  line-height:1.75;
+  color:#3a2f1c;
+}
+
+@keyframes unroll{
+  from{transform:scaleY(0)}
+  to{transform:scaleY(1)}
+}
+</style>
+</head>
+
+<body>
+
+<!-- PORTADA -->
+<div class="cover" id="cover">
+  <div class="cover-box">
+    <h1>Tal vez no fue mi mejor año,<br>pero sin duda tú lo mejoraste.</h1>
+    <p>Feliz Año Nuevo 2026 ✨</p>
+    <button onclick="enterGarden()">Entrar</button>
+    <a class="music-btn" href="https://youtu.be/f6-7IGUioDA" target="_blank">
+      Pido que te quieras y tu vida suene así…
+    </a>
+  </div>
+</div>
+
+<canvas id="fireworks"></canvas>
+
+<div class="garden">
+
+  <div class="scene left" data-msg="Deseo que nunca dudes de la fuerza que hay en ti, incluso cuando el camino se vuelva incierto o pesado. Que cada meta que persigas te acerque a la vida que mereces, pero también que aprendas a confiar en tus tiempos y en tu proceso. Y que en los días difíciles recuerdes que estás hecha para crecer, para triunfar y para florecer a tu propio ritmo, sin compararte y sin prisa.">
+    <div class="stem">
+      <svg viewBox="0 0 200 420"><path d="M100 410 C130 300 70 200 100 60" stroke="#46e0a8" stroke-width="12" fill="none"/></svg>
+      <div class="leaf left"></div>
+    </div>
+    <div class="tulip"><div class="petal left"></div><div class="petal center"></div><div class="petal right"></div></div>
+  </div>
+
+  <div class="scene center" data-msg="Quiero verte feliz, no como el mundo lo exige, sino como tu corazón lo necesita. Que encuentres paz en lo que haces, alegría en lo que amas y tranquilidad en las pequeñas cosas que te hacen sonreír. Y que siempre tengas la certeza de que ser tú misma, con tus luces y tus sombras, nunca será un error, sino tu mayor acierto.">
+    <div class="stem">
+      <svg viewBox="0 0 200 420"><path d="M100 410 C150 300 70 200 100 40" stroke="#46e0a8" stroke-width="12" fill="none"/></svg>
+      <div class="leaf left"></div><div class="leaf right"></div>
+    </div>
+    <div class="tulip"><div class="petal left"></div><div class="petal center"></div><div class="petal right"></div></div>
+  </div>
+
+  <div class="scene right" data-msg="No cambies tu esencia para encajar en lugares que no saben valorarte. Tu forma de sentir, de soñar y de mirar la vida es un regalo poco común, y no todos sabrán reconocerlo. Ojalá nunca olvides que ser auténtica es tu mayor fortaleza y que, así tal como eres, ya iluminas más de lo que imaginas, incluso sin darte cuenta.">
+    <div class="stem">
+      <svg viewBox="0 0 200 420"><path d="M100 410 C70 300 130 200 100 60" stroke="#46e0a8" stroke-width="12" fill="none"/></svg>
+      <div class="leaf right"></div>
+    </div>
+    <div class="tulip"><div class="petal left"></div><div class="petal center"></div><div class="petal right"></div></div>
+  </div>
+
+  <div class="big-text">De corazón, gracias por todo 💙</div>
+
+</div>
+
+<div class="card" id="card">
+  <div class="scroll">
+    <p id="cardText"></p>
+  </div>
+</div>
+
+<script>
+function enterGarden(){
+  document.getElementById("cover").classList.add("hide")
+}
+
+const card=document.getElementById("card");
+const text=document.getElementById("cardText");
+
+document.querySelectorAll(".scene").forEach(s=>{
+  s.onclick=()=>{
+    text.textContent=s.dataset.msg;
+    card.classList.add("show");
+  }
+});
+card.onclick=()=>card.classList.remove("show");
+
+/* FUEGOS */
+const c=document.getElementById("fireworks"),ctx=c.getContext("2d");
+c.width=innerWidth;c.height=innerHeight;
+let p=[];
+setInterval(()=>{
+  let x=Math.random()*c.width,y=Math.random()*c.height*.4;
+  for(let i=0;i<60;i++)p.push({x,y,vx:(Math.random()-.5)*4,vy:(Math.random()-.5)*4,l:80});
+},900);
+(function a(){
+  ctx.fillStyle="rgba(0,0,0,.25)";
+  ctx.fillRect(0,0,c.width,c.height);
+  p.forEach((e,i)=>{
+    e.x+=e.vx;e.y+=e.vy;e.l--;
+    ctx.fillStyle="#fff";ctx.fillRect(e.x,e.y,2,2);
+    if(e.l<=0)p.splice(i,1);
+  });
+  requestAnimationFrame(a);
+})();
+</script>
+
+</body>
+</html>
